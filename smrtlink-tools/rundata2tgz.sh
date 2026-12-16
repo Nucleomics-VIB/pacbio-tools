@@ -159,7 +159,7 @@ fi
 
 
 # optionally copy the subread.bam file
-if [ -n $bamcopy ]; then
+if [ -n "$bamcopy" ]; then
   subreads=$(find "${data_folder}/${run_folder}/${flow_cell}" -name "*.subreads.bam" -print )
   bname=$(basename "${subreads}")
   

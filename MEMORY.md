@@ -2,43 +2,14 @@
 
 ## Now / Next
 
-**Goal:** close GitHub issue #2 — ship `qc-tools/countfasta.py`, a clean-room VIB
-reimplementation of the removed third-party `countFasta.pl` (UC Davis, no licence grant).
-
-**State: DONE except the merge. PR #3 is open and awaits the user's merge click.**
-
-- Branch `qc-tools/countfasta-py`, 2 commits, pushed to origin.
-  - `a93f311` qc-tools: add countfasta.py (+ NOTICE.md, README.md)
-  - `4bfe45b` docs: add MEMORY.md
-- **PR https://github.com/Nucleomics-VIB/pacbio-tools/pull/3** — body says `Closes #2`, so
-  issue #2 auto-closes on merge.
-- Resolution comment posted on issue #2 (`#issuecomment-5456861919`) with the full
-  verification table and the clean-room account.
-
-**The ONLY outstanding action: merge PR #3.** The auto-mode classifier blocked
-`gh pr merge 3 --rebase --delete-branch`, so the user runs it (rebase keeps this repo's
-linear history), or merges from the GitHub UI. Afterwards, locally:
-`git checkout main && git pull --ff-only && git branch -d qc-tools/countfasta-py`.
-
-**Verification is COMPLETE (2026-08-28).** `python3 qc-tools/test_countfasta.py` -> 22 tests OK,
-and the head-to-head against the removed Perl ran in-session:
-
-- **491 MB / 2000-sequence assembly: every reported quantity MATCHES** -- total length 505,978,661,
-  2000 sequences, GC count 232,819,136, GC 46.01%, N25 433,345 (271 seqs), N50 349,266 (594),
-  N75 246,502 (1020), 4984 histogram bins with identical per-bin counts. Only the documented
-  bin-label base differs (`1500:1599` vs `1501:1600`). Runtime for both tools together: 7.6 s.
-- 9 edge-case fixtures: all differences trace to a documented row in the README table. Two that
-  were *not* yet documented were found and added to that table: zero-length records (`>a` with no
-  sequence) are counted by us and dropped by the original; residues before the first `>` header
-  are an error for us and silently ignored by the original. Both were already deliberate and
-  already pinned by tests -- only the docs were behind.
-- The one apparent Python traceback was in the *comparison harness*, not in `countfasta.py`.
-- Clean-room wall intact: the Perl was executed but never read; the harness prints numbers only.
-
-The comparison harness (previous session's scratchpad, may vanish):
-`.../86d473ae-.../scratchpad/compare_to_original.sh <file.fasta>` -- extracts `countFasta.pl` from
-`d3a9125^` into a temp dir outside the repo, runs both, prints a numbers-only table, deletes the
-Perl on exit.
+- Issue Pilot Work session runs on Nucleomics-VIB/pacbio-tools#5: another session does not continue it.
+  Branch `splaisan/5-bot-thom-code-risks-fix-3-real-findings`. It fixes 3 shellcheck Findings
+  (SC2068, SC1101, SC2070), adds `.botthom/verdicts.yaml` (3 false Findings) and
+  `tests/test_botthom_findings.sh`. Check: `bash tests/test_botthom_findings.sh` prints
+  "All checks passed.". Next: pull request, CI, merge question. After the merge: #6 (Bot'Thom
+  Repo scan). Found on the way, separate issue: #7 (rundata2tgz.sh `$?` after `echo`).
+- Issue #2 (`qc-tools/countfasta.py`) is done: PR #3 merged on 2026-08-28. Check:
+  `python3 qc-tools/test_countfasta.py` (22 tests). The facts below are about that work.
 
 ## Key decisions (this session)
 

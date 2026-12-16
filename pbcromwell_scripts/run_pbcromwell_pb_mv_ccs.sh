@@ -124,9 +124,9 @@ pbcromwell configure \
 #   juliet_target_config = none
 
 # get the sorted array of inputs in ${ccspath}/outputs
-inputs=( $(find ${ccspath}/outputs \
+mapfile -t inputs < <(find "${ccspath}/outputs" \
   -name "*.xml" -not -name "unbarcoded.consensusreadset.xml" \
-  -exec readlink -f {} + | sort) )
+  -exec readlink -f {} + | sort)
 
 mv_jsonconf="{
   'pb_mv_ccs.eid_ccs': '',
@@ -142,7 +142,7 @@ mv_jsonconf="{
   }"
 
 # loop through all available demuxed samples
-for ccs in ${inputs[@]}; do
+for ccs in "${inputs[@]}"; do
 
   spl=$(basename ${ccs%.consensusreadset.xml})
   pfx=${spl#demultiplex.}

@@ -73,5 +73,5 @@ tree -h -L 2 "${outfolder}"
 # echo "# creating tgz archive"
 tar --use-compress-program="pigz -p 8 " \
   -h -cvf \
-  ${data_folder}.tgz \ 
-  ${outfolder}
+  "${outfolder}.tgz" \
+  "${outfolder}"
