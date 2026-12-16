@@ -1,0 +1,14 @@
+version: 1
+verdicts:
+  - rule: "SC2148"
+    path: "plotting-tools/barcode_QC_split.sh"
+    places: 1
+    reason: "The file is an unfinished stub. Its first line is not a command and its second line is exit 1, so the script stops at once and nobody runs it."
+  - rule: "SC2145"
+    path: "smrtlink-tools/KinnexSegDemux.sh"
+    places: 1
+    reason: "The array is only written to a log line for display, so no harm."
+  - rule: "SC2145"
+    path: "smrtlink-tools/Kinnex_bam2fastq.sh"
+    places: 1
+    reason: "The array is only written to a log line for display, so no harm."
