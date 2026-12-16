@@ -3,11 +3,10 @@
 ## Now / Next
 
 - Issue Pilot Work session runs on Nucleomics-VIB/pacbio-tools#5: another session does not continue it.
-  Branch `splaisan/5-bot-thom-code-risks-fix-3-real-findings`. It fixes 3 shellcheck Findings
-  (SC2068, SC1101, SC2070), adds `.botthom/verdicts.yaml` (3 false Findings) and
-  `tests/test_botthom_findings.sh`. Check: `bash tests/test_botthom_findings.sh` prints
-  "All checks passed.". Next: pull request, CI, merge question. After the merge: #6 (Bot'Thom
-  Repo scan). Found on the way, separate issue: #7 (rundata2tgz.sh `$?` after `echo`).
+  **Done** (2026-12-16): PR #8 merged. It fixes 3 shellcheck Findings (SC2068, SC1101, SC2070),
+  adds `.botthom/verdicts.yaml` (3 false Findings) and `tests/test_botthom_findings.sh`. Check:
+  `bash tests/test_botthom_findings.sh` prints "All checks passed.". Step after the merge: #6
+  (new Bot'Thom Repo scan). Separate bug: #7 (rundata2tgz.sh `$?` after `echo`).
 - Issue #2 (`qc-tools/countfasta.py`) is done: PR #3 merged on 2026-08-28. Check:
   `python3 qc-tools/test_countfasta.py` (22 tests). The facts below are about that work.
 
