@@ -6,6 +6,7 @@
 # usage: sequel_read_lengths.R <path to the data>
 #
 # Stephane Plaisance VIB-NC March-15-2018 v1.0
+# v1.1 2026-12-17: the BAM path is quoted for the shell (pacbio-tools #9)
 
 # R libraries
 suppressPackageStartupMessages(library("grid"))
@@ -71,16 +72,21 @@ if (!exists("subreads")){
   quit(save="no",status=1,runLast=FALSE)
 }
 
+# read lengths of one BAM file; the path goes to sh as "$1", so the
+# shell never reads the path as code
+bam_lengths <- function(bam) {
+  script <- "/opt/biotools/samtools/bin/samtools view \"$1\" | /usr/bin/awk '{print length($10)}'"
+  as.numeric(system2("sh", c("-c", shQuote(script), "sh", shQuote(bam)), stdout = TRUE))
+}
+
 # get read lengths from two bam files
 cat(paste0("# reading subreads from: ", userpath, "/" , subreads), "\n")
-sub <- as.numeric(system(paste0("/opt/biotools/samtools/bin/samtools view ", 
-	userpath, "/", subreads, " | /usr/bin/awk '{print length($10)}'"), intern = TRUE))
+sub <- bam_lengths(file.path(userpath, subreads))
 
 write.table(sub, file="subread_lengths.txt", row.names = FALSE, col.names = FALSE)
 
 cat(paste0("# reading scraps from: ", userpath, "/" , scraps), "\n")
-scr <- as.numeric(system(paste0("/opt/biotools/samtools/bin/samtools view ", 
-	userpath, "/", scraps, " | /usr/bin/awk '{print length($10)}'"), intern = TRUE))
+scr <- bam_lengths(file.path(userpath, scraps))
 
 write.table(scr, file="scrap_lengths.txt", row.names = FALSE, col.names = FALSE)
 
