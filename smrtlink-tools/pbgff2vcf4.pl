@@ -11,7 +11,8 @@ use POSIX qw(strftime);
 # Stephane Plaisance BITS-VIB, 2017-03-23 v1.0
 # v1.1: added contigs in header to get fully compliant VCF
 # v1.2: no shell for awk and samtools (2026-12-17, pacbio-tools #9)
-my $version="1.2";
+# v1.3: three-argument open (2026-12-17, pacbio-tools #6)
+my $version="1.3";
 
 # requires samtools
 grep { -x "$_/samtools"}split /:/,$ENV{PATH} || \
@@ -42,8 +43,8 @@ my $q=fai_contigs("$reference.fai");
 my $contigs=$q || die "# problem fetching the list of contigs from $reference.fai!";
 chomp($contigs);
 
-open (IN, $infile) || die "Cannot open $infile\n";
-open (OUT, ">".$outfile."_v4.vcf") || die "Cannot write to ".$outfile."_v4.vcf\n";
+open (IN, '<', $infile) || die "Cannot open $infile\n";
+open (OUT, '>', $outfile."_v4.vcf") || die "Cannot write to ".$outfile."_v4.vcf\n";
 
 my $datestring = strftime "%Y%m%d", localtime;
 
