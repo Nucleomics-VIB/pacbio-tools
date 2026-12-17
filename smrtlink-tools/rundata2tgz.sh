@@ -15,11 +15,12 @@
 # 2018-06-05: also save subreads.bam next to archive;  v1.1.4
 # 2019-03-21: md5 for bam;  v1.1.5
 # 2020-09-25: support -S with -l; v1.1.6
+# 2026-12-17: test the subreads.bam cp directly, print the real copy name (#7); v1.1.7
 
 # visit our Git: https://github.com/Nucleomics-VIB
 
 # check parameters for your system
-version="1.1.6, 2020_09_25"
+version="1.1.7, 2026_12_17"
 usage='# Usage: rundata2tgz.sh
 # script version '${version}'
 ## input files
@@ -166,12 +167,12 @@ if [ -n "$bamcopy" ]; then
   # copy bam data
   echo
   echo "# copying the subreads.bam file"
-  cp ${subreads} ${archive_path%/}/${archive_file%.tgz}_${bname}
-
-    echo 
-  if [ $? -eq 0 ]; then
-    echo "# subreads.bam file saved as ${archive_path%/}/${bname}"
+  dest="${archive_path%/}/${archive_file%.tgz}_${bname}"
+  if cp "${subreads}" "${dest}"; then
+    echo
+    echo "# subreads.bam file saved as ${dest}"
   else
+    echo
     echo "# something went wrong while copying subreads.bam, please have a check!"
     exit 1
   fi
