@@ -3,12 +3,12 @@
 ## Now / Next
 
 - Issue Pilot Work session runs on Nucleomics-VIB/pacbio-tools#6: another session does not continue it.
-  **In review** (2026-12-17): the Bot'Thom scan of `9ede092` shows the 3 verdict Findings as False
-  positive, but 6 MEDIUM perlcritic `InputOutput::ProhibitTwoArgOpen` Findings were open. Branch
-  `splaisan/6-bot-thom-new-repo-scan-after-the-merge` changes them to three-argument `open` (pipes to
-  samtools in list form). Check: `bash tests/test_perl_open.sh` prints "All checks passed.". Step
-  after the merge: #12 (check the next Repo scan of main with ai-skills
-  `scripts/botthom_open_findings.sh --code-risks`). Bot'Thom scans each new commit of main by itself.
+  **Done** (2026-12-17): PR #13 merged. The Bot'Thom scan of `9ede092` showed the 3 verdict Findings
+  as False positive, but 6 MEDIUM perlcritic `InputOutput::ProhibitTwoArgOpen` Findings were open.
+  PR #13 changes them to three-argument `open` (pipes to samtools in list form). Check:
+  `bash tests/test_perl_open.sh` prints "All checks passed.". Step after the merge: #12 (check the
+  next Repo scan of main with ai-skills `scripts/botthom_open_findings.sh --code-risks`). Bot'Thom
+  scans each new commit of main by itself.
 - Issue Pilot Work session runs on Nucleomics-VIB/pacbio-tools#7: another session does not continue it.
   **Done** (2026-12-17): PR #11 merged. `rundata2tgz.sh -b` now tests the `cp` directly and
   prints the real copy name (v1.1.7). Check: `bash tests/test_rundata2tgz_bamcopy.sh` prints
