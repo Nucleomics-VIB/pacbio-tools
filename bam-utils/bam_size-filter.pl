@@ -13,6 +13,7 @@ use Getopt::Std;
 # Stéphane Plaisance - VIB-NC-BITS Jan-31-2017 v1.1
 # v1.2 adding FASTA output option
 # v1.3 adding FASTQ output (although Sequel Qscores are all arbitrarily set to '!')
+# v1.4 three-argument open, no shell for samtools (2026-12-17, pacbio-tools #6)
 #
 # visit our Git: https://github.com/Nucleomics-VIB
 
@@ -30,7 +31,7 @@ if (! grep { -x "$_/samtools"}split /:/,$ENV{PATH}) {
 # disable buffering to get output during long process (loop)
 $|=1; 
 
-my $version="1.3";
+my $version="1.4";
 
 # cmd arguments
 getopts('i:m:x:bfqh');
@@ -74,12 +75,14 @@ my $outqname=basename($infile, ".bam").$minlabel.$maxlabel.".fastq";
 my $lenfile=basename($infile, ".bam").$minlabel.$maxlabel."_lengths.txt";
 
 # create handlers for data parsing
-open BAM,"samtools view -h $infile |";
+open(BAM, '-|', 'samtools', 'view', '-h', $infile)
+	|| die "cannot read $infile with samtools!";
 # create handlers for data writing
-open LENDIST, "> $lenfile";
-( $makebam == 1 ) && open OUTBAM, " | samtools view -hSb - > $outbname";
-( $makefasta == 1 ) && open OUTFASTA, "> $outfname";
-( $makefastq == 1 ) && open OUTFASTQ, "> $outqname";
+open(LENDIST, '>', $lenfile) || die "cannot write to $lenfile!";
+( $makebam == 1 ) && ( open(OUTBAM, '|-', 'samtools', 'view', '-hSb', '-o', $outbname, '-')
+	|| die "cannot write to $outbname with samtools!" );
+( $makefasta == 1 ) && ( open(OUTFASTA, '>', $outfname) || die "cannot write to $outfname!" );
+( $makefastq == 1 ) && ( open(OUTFASTQ, '>', $outqname) || die "cannot write to $outqname!" );
 
 # counters
 my $countgood=0;

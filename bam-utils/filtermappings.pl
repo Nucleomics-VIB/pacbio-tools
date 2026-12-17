@@ -13,6 +13,7 @@ $|=1;
 # print header and matching pairs to STDOUT
 #
 # Stephane Plaisance (VIB-NC) 2018/05/09; v1.0
+# v1.1: three-argument open, no shell for samtools (2026-12-17, pacbio-tools #6)
 # visit our Git: https://github.com/Nucleomics-VIB
 
 my $infile = $ARGV[0] || die "# please provide an input BAM file sorted in queryname order";
@@ -97,7 +98,8 @@ sub OpenSAMBAM {
     my $infile = shift;
     my $FH;
     if ($infile =~ /.sam$|.bam$/i) {
-	open( $FH, "samtools view -h -F 256 $infile | " );
+	open( $FH, '-|', 'samtools', 'view', '-h', '-F', '256', $infile )
+	    || die "cannot read $infile with samtools!";
     } else {
 	die ("$!: do not recognise file type $infile");
 	# if this happens add, the file type with correct opening proc
