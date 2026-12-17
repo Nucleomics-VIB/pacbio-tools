@@ -10,15 +10,12 @@ use POSIX qw(strftime);
 #
 # Stephane Plaisance BITS-VIB, 2017-03-23 v1.0
 # v1.1: added contigs in header to get fully compliant VCF
-my $version="1.1";
+# v1.2: no shell for awk and samtools (2026-12-17, pacbio-tools #9)
+my $version="1.2";
 
 # requires samtools
 grep { -x "$_/samtools"}split /:/,$ENV{PATH} || \
 	die "#samtools not found in PATH and required!";
-
-# requires awk to fetch contigs from the fasta faidx
-grep { -x "$_/awk"}split /:/,$ENV{PATH} || \
-	die "#awk not found in PATH and required!";
 
 #### Important note: ####################################################################
 # PacBio VCF calls have modified contig names lacking the '|arrow' 
@@ -42,7 +39,7 @@ my $refname=basename($reference);
 my $outfile = basename($infile, ".vcf");
 
 # build contig lines for header (using code from https://www.biostars.org/p/198660/)
-my $q=`awk '{printf("##contig=<ID=%s,length=%d>\\n",\$1,\$2);}' $reference.fai`;
+my $q=fai_contigs("$reference.fai");
 my $contigs=$q || die "# problem fetching the list of contigs from $reference.fai!";
 chomp($contigs);
 
@@ -83,7 +80,7 @@ while(<IN>){
 	if ($alt =~ /^I/) {
 		if ($start>0) {
 			# fetch reference base for that position
-			my @q = `samtools faidx $reference \"$chr:$start-$start\"`;
+			my @q = faidx_region($reference, "$chr:$start-$start");
 			$ref=$q[1] || die "# problem fetching the reference base at $chr:$start!";
 			chomp($ref);
 			$alt =~ s/^I//g;
@@ -102,4 +99,29 @@ while(<IN>){
 	# print vcf call in format 4.x
 	# the last two fields are hard-coded in this haploid-only version
 	print OUT join("\t", $chr, $start, $ID, $ref, $alt, $qual, $filter, $info, "GT",'1')."\n";
+}
+
+# read the contig lines for the header from the fasta index, with no shell
+sub fai_contigs {
+	my ($fai) = @_;
+	open(my $fh, '<', $fai) || die "# cannot read $fai!";
+	my @lines;
+	while (my $row = <$fh>) {
+		chomp($row);
+		my ($name, $len) = split(/\t/, $row);
+		next unless defined($len);
+		push(@lines, sprintf("##contig=<ID=%s,length=%d>", $name, $len));
+	}
+	close($fh);
+	return join("\n", @lines);
+}
+
+# fetch one region with samtools faidx; a list of arguments runs no shell
+sub faidx_region {
+	my ($fasta, $region) = @_;
+	open(my $fh, '-|', 'samtools', 'faidx', $fasta, $region)
+		|| die "# cannot run samtools faidx!";
+	my @out = <$fh>;
+	close($fh);
+	return @out;
 }

@@ -8,15 +8,12 @@ use POSIX qw(strftime);
 # convert PacBio GFF v3.0 file to VCF 4.2 
 #
 # Stephane Plaisance BITS-VIB, 2017-03-23 v1.0
-my $version="1.0";
+# v1.1: no shell for awk and samtools (2026-12-17, pacbio-tools #9)
+my $version="1.1";
 
 # requires samtools to fetch missing bases from the reference
 grep { -x "$_/samtools"}split /:/,$ENV{PATH} || \
 	die "#samtools not found in PATH and required!";
-
-# requires awk to fetch contigs from the fasta faidx
-grep { -x "$_/awk"}split /:/,$ENV{PATH} || \
-	die "#awk not found in PATH and required!";
 
 #### Important note: ####################################################################
 # PacBio VCF calls have modified contig names lacking the '|arrow'
@@ -40,7 +37,7 @@ my $refname=basename($reference);
 my $outfile = basename($infile, ".gff");
 
 # build contig lines for header (using code from https://www.biostars.org/p/198660/)
-my $q=`awk '{printf("##contig=<ID=%s,length=%d>\\n",\$1,\$2);}' $reference.fai`;
+my $q=fai_contigs("$reference.fai");
 my $contigs=$q || die "# problem fetching the list of contigs from $reference.fai!";
 chomp($contigs);
 
@@ -125,7 +122,7 @@ while(<IN>){
 		# handle missing base in INS calls
 		if ($start > 0) {
 			# fetch reference base for that position
-			my @q = `samtools faidx $reference \"$seqid:$start-$start\"`;
+			my @q = faidx_region($reference, "$seqid:$start-$start");
 			$ref=$q[1] || die "# problem fetching the reference base at $seqid:$start!";
 			chomp($ref);
 			$h{reference}=$ref;
@@ -161,3 +158,28 @@ while(<IN>){
 # close OUT
 
 exit 0;
+
+# read the contig lines for the header from the fasta index, with no shell
+sub fai_contigs {
+	my ($fai) = @_;
+	open(my $fh, '<', $fai) || die "# cannot read $fai!";
+	my @lines;
+	while (my $row = <$fh>) {
+		chomp($row);
+		my ($name, $len) = split(/\t/, $row);
+		next unless defined($len);
+		push(@lines, sprintf("##contig=<ID=%s,length=%d>", $name, $len));
+	}
+	close($fh);
+	return join("\n", @lines);
+}
+
+# fetch one region with samtools faidx; a list of arguments runs no shell
+sub faidx_region {
+	my ($fasta, $region) = @_;
+	open(my $fh, '-|', 'samtools', 'faidx', $fasta, $region)
+		|| die "# cannot run samtools faidx!";
+	my @out = <$fh>;
+	close($fh);
+	return @out;
+}
