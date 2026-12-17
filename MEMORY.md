@@ -2,6 +2,10 @@
 
 ## Now / Next
 
+- Issue Pilot Work session runs on Nucleomics-VIB/pacbio-tools#7: another session does not continue it.
+  Branch `splaisan/7-rundata2tgz-sh-the-subreads-bam-copy`: `rundata2tgz.sh -b` now tests the
+  `cp` directly and prints the real copy name (v1.1.7). Check: `bash tests/test_rundata2tgz_bamcopy.sh`
+  prints "All checks passed.". Next: PR open, wait for the merge OK. No steps after the merge.
 - Issue Pilot Work session runs on Nucleomics-VIB/pacbio-tools#5: another session does not continue it.
   **Done** (2026-12-16): PR #8 merged. It fixes 3 shellcheck Findings (SC2068, SC1101, SC2070),
   adds `.botthom/verdicts.yaml` (3 false Findings) and `tests/test_botthom_findings.sh`. Check:
