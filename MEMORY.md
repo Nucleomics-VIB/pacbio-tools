@@ -2,6 +2,13 @@
 
 ## Now / Next
 
+- Issue Pilot Work session runs on Nucleomics-VIB/pacbio-tools#12: another session does not continue it.
+  **Done** (2026-12-20): the check passes, no code change. Bot'Thom ran a full Repo scan of
+  `8cc1336` (merge of PR #13) on 2026-12-17. `botthom_open_findings.sh --code-risks` (ai-skills)
+  prints "OK: no open HIGH or MEDIUM Code risks Finding" and exits 0. The 6
+  `InputOutput::ProhibitTwoArgOpen` Findings are resolved; the 3 Findings of
+  `.botthom/verdicts.yaml` still show as False positive. No steps after the merge, so no
+  follow-up issue.
 - Issue Pilot Work session runs on Nucleomics-VIB/pacbio-tools#6: another session does not continue it.
   **Done** (2026-12-17): PR #13 merged. The Bot'Thom scan of `9ede092` showed the 3 verdict Findings
   as False positive, but 6 MEDIUM perlcritic `InputOutput::ProhibitTwoArgOpen` Findings were open.
